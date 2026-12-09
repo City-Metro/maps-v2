@@ -5,3 +5,8 @@
 #form h3,#form h4{margin:4px 0 8px}#form label{display:block;font-size:12px;color:#6b7280;margin:8px 0}#form input:not([type=checkbox]),#form select{display:block;width:100%;margin-top:3px;padding:9px;border:1px solid #d5d8de;border-radius:9px;font-size:15px}
 #form .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#111}.row{display:flex;gap:8px}.row button{flex:1}.hint{color:#6b7280}
 #toast{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:999px}
+
+:root{color-scheme:light}#form,#list{color:#111}#form h3,#form h4{color:#111}
+#list{position:fixed;z-index:5;left:10px;top:60px;width:260px;max-height:calc(100vh - 80px);display:none;flex-direction:column;background:#fffe;backdrop-filter:blur(18px);border-radius:16px;padding:10px;box-shadow:0 2px 18px #0003}#list.open{display:flex}
+#list input{padding:9px;border:1px solid #d5d8de;border-radius:9px;font-size:15px;margin-bottom:6px}#items{overflow:auto}#items button{display:flex;gap:8px;width:100%;padding:8px;border:0;background:none;text-align:left;font-size:14px;border-radius:8px;color:#111}#items button:hover{background:#eef0f4}#items i{margin-left:auto;color:#6b7280;font-style:normal;font-size:12px}
+@media(max-width:700px){#list{top:auto;bottom:0;left:0;right:0;width:auto;max-height:40vh;border-radius:18px 18px 0 0}#list.open~#form{display:none}}
