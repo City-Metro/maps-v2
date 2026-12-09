@@ -1,9 +1,9 @@
 // Road-graph routing for drive / walk / bike. Roads connect where their points coincide (editor snaps to make joins).
-const K = p => Math.round(p[0] / 3) + ',' + Math.round(p[1] / 3);
+let G = 3; const K = p => Math.round(p[0] / G) + ',' + Math.round(p[1] / G);
 const SPEED = { drive: r => r.speed || 25, walk: () => 3, bike: () => 10 };
 const allowed = { drive: r => r.class !== 'path', walk: r => r.walk && !['freeway'].includes(r.class), bike: r => r.bike && !['freeway', 'highway'].includes(r.class) };
-export function buildGraph(roads, mode) {
-  const nodes = new Map(), adj = new Map();
+export function buildGraph(roads, mode, grid = 3) {
+  G = grid; const nodes = new Map(), adj = new Map();
   const node = p => { const k = K(p); if (!nodes.has(k)) { nodes.set(k, p); adj.set(k, []); } return k; };
   for (const r of roads) {
     if (!allowed[mode](r) || r.pts.length < 2) continue;
@@ -29,9 +29,9 @@ export function route(g, from, to) {
   }
   if (!dist.has(e)) return null;
   const path = [], steps = []; let c = e, len = 0;
-  while (c !== s) { const [u, l, r] = prev.get(c); path.push(g.nodes.get(c)); len += l; steps.push({ road: r.name || 'Unnamed road', len: l }); c = u; }
+  while (c !== s) { const [u, l, r] = prev.get(c); path.push(g.nodes.get(c)); len += l; steps.push({ road: r.name || 'Unnamed road', len: l, cls: r.class, pts: [g.nodes.get(u), g.nodes.get(c)] }); c = u; }
   path.push(g.nodes.get(s)); path.reverse(); steps.reverse();
-  const merged = []; for (const st of steps) { const m = merged[merged.length - 1]; if (m && m.road === st.road) m.len += st.len; else merged.push({ ...st }); }
+  const merged = []; for (const st of steps) { const m = merged[merged.length - 1]; if (m && m.road === st.road) { m.len += st.len; m.pts.push(st.pts[1]); } else merged.push({ ...st, pts: [...st.pts] }); }
   return { path: [from, ...path, to], len, merged, hours: dist.get(e) };
 }
 // 1 map px ≈ 1 ft is assumed for display; adjust PX_PER_MILE to your world scale.
