@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>City Metro Maps Editor</title><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/editor.css"></head>
 <body><div id="wrap"><canvas id="cv"></canvas></div>
-<div class="tools"><button data-t="select">Select</button><button data-t="road">Draw road</button><button data-t="place">Add business</button><select id="newclass"></select><button id="finish">Finish</button><button id="undo">Undo pt</button><button id="import">Import base</button><button id="token">Token</button></div>
-<aside id="form"></aside><div id="toast" hidden></div><script type="module" src="js/editor.js"></script></body></html>
+<div class="tools"><button data-t="select">Select</button><button id="ltoggle">☰ List</button><button data-t="road">Draw road</button><button data-t="shape">Edit shape</button><button id="delpt">Del point</button><button data-t="place">Add business</button><select id="newclass"></select><button id="finish">Finish</button><button id="undo">Undo pt</button><button id="import">Import base</button><button id="token">Token</button></div>
+<aside id="list" class="open"><input id="lq" placeholder="Search roads & businesses"><div id="items"></div></aside><aside id="form"></aside><div id="toast" hidden></div><script type="module" src="js/editor.js"></script></body></html>
