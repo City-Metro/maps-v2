@@ -70,7 +70,7 @@ function nav(i) { // one instruction at a time
   S.nav = true; S.i = i; const P = S.plan, s = P.steps[i], last = i === P.steps.length - 1;
   card(`<div class="banner"><div class="ic">${s.badge ? `<b style="background:${esc(s.badge.color || '#0A84FF')};color:${esc(s.badge.text_color || '#fff')}">${esc(s.badge.id || '')}</b>` : esc(s.ic)}</div><div class="tx"><div class="t1">${esc(s.text)}</div><div class="t2">${esc(s.sub)}</div></div></div>
   <div class="foot"><button class="nb" id="prev" ${i ? '' : 'disabled'} aria-label="Previous">‹</button><div class="fc"><b>${tmin(P.mins)}</b><span>${P.miles} mi · step ${i + 1} of ${P.steps.length}</span></div><button class="nb" id="next" ${last ? 'disabled' : ''} aria-label="Next">›</button><button class="end" id="end" aria-label="End route"><svg viewBox="0 0 24 24"><path d="M6.4 5l12.6 12.6-1.4 1.4L5 6.4z M17.6 5L19 6.4 6.4 19 5 17.6z"/></svg></button></div>`);
-  map.fit(s.pts.length > 1 ? s.pts : P.layers.flatMap(l => l.path), 170); if (map.s > 2) { map.s = 2; map.draw(); }
+  map.fit(s.pts.length > 1 ? s.pts : P.layers.flatMap(l => l.path), 170, 2);
   $('#prev').onclick = () => nav(i - 1); $('#next').onclick = () => nav(i + 1); $('#end').onclick = clear;
 }
 $('#q').oninput = e => { const q = e.target.value.toLowerCase().trim(), box = $('#hits'); if (!q) return box.innerHTML = ''; box.innerHTML = D.places.filter(p => p.name.toLowerCase().includes(q)).slice(0, 6).map(p => `<button data-id="${p.id}"><b style="background:${(CATS[p.category] || CATS.other)[0]}"></b><span>${esc(p.name)}<i>${esc(p.address || (CATS[p.category] || CATS.other)[1])}</i></span></button>`).join('') || '<p class="sub" style="padding:12px 16px">No results</p>';
