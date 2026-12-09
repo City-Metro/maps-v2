@@ -14,7 +14,7 @@ export class Map2D {
     canvas.onwheel = e => { e.preventDefault(); this.zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY); };
     new ResizeObserver(() => this.resize()).observe(wrap); this.resize();
   }
-  resize() { const r = this.wrap.getBoundingClientRect(), k = devicePixelRatio || 1; this.w = r.width; this.h = r.height; this.canvas.width = r.width * k; this.canvas.height = r.height * k; this.k = k; this.draw(); }
+  resize() { const r = this.wrap.getBoundingClientRect(), k = devicePixelRatio || 1; this.w = r.width; this.h = r.height; this.canvas.width = r.width * k; this.canvas.height = r.height * k; this.canvas.style.width = r.width + 'px'; this.canvas.style.height = r.height + 'px'; this.k = k; this.draw(); }
   world(e) { const r = this.canvas.getBoundingClientRect(); return [(e.clientX - r.left - this.ox) / this.s, (e.clientY - r.top - this.oy) / this.s]; }
   zoom(f, cx, cy) { const r = this.canvas.getBoundingClientRect(), s = Math.min(4, Math.max(0.05, this.s * f)); f = s / this.s; cx -= r.left; cy -= r.top; this.ox = cx - (cx - this.ox) * f; this.oy = cy - (cy - this.oy) * f; this.s = s; this.draw(); }
   fit(pts, pad = 80, max = 4) { if (!pts.length) return; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; pts.forEach(p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }); this.s = Math.min(max, Math.min((this.w - pad * 2) / Math.max(1, x1 - x0), (this.h - pad * 2) / Math.max(1, y1 - y0))); this.ox = this.w / 2 - (x0 + x1) / 2 * this.s; this.oy = this.h / 2 - (y0 + y1) / 2 * this.s; this.draw(); }
