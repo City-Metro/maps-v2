@@ -1,4 +1,4 @@
-// City Metro Maps API. Own D1 database. Transit data is only ever READ from the trip planner API.
+// City Metro Maps API. Own D1 database. Transit data is only ever READ from the trip planner API. 
 const J = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', ...h } });
 const CLASSES = { freeway: [10, 65], highway: [8, 55], arterial: [7, 40], street4: [6, 35], street2: [4, 25], service: [3, 15], path: [2, 5] };
 const guessClass = w => (w >= 16 ? 'freeway' : w >= 12 ? 'arterial' : w >= 8 ? 'street4' : w >= 5 ? 'street2' : 'service');
