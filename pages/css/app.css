@@ -27,3 +27,4 @@ body.navmode #sheet{left:8px;right:8px;top:max(8px,env(safe-area-inset-top));bot
 .foot{pointer-events:auto;position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px;background:var(--glass);backdrop-filter:blur(30px) saturate(1.8);box-shadow:var(--sh);border-radius:22px;padding:12px 14px}
 .fc{flex:1;text-align:center}.fc b{display:block;font-size:22px}.fc span{font-size:13px;color:var(--g)}.nb{width:40px;height:40px;border:0;border-radius:50%;background:rgba(120,120,128,.16);font-size:26px;color:#000;line-height:1}.nb:disabled{opacity:.3}
 .end{width:44px;height:44px;border:0;border-radius:50%;background:#FF3B30;color:#fff;display:grid;place-items:center}.end svg{width:16px;height:16px}
+.lb{display:inline-flex;align-items:center}.lb img{display:block}.lb b{padding:3px 10px;border-radius:8px;font-size:16px}.chips{align-items:center}
