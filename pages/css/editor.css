@@ -1,0 +1,7 @@
+.tools{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:#fffd;backdrop-filter:blur(18px);box-shadow:0 1px 8px #0002}
+.tools button,.tools select{padding:8px 12px;border:0;border-radius:10px;background:#eef0f4;font-size:14px}.tools .on{background:#0A84FF;color:#fff}
+#form{position:fixed;z-index:5;right:10px;top:60px;width:290px;max-height:calc(100vh - 80px);overflow:auto;background:#fffe;backdrop-filter:blur(18px);border-radius:16px;padding:14px;box-shadow:0 2px 18px #0003}
+@media(max-width:700px){#form{top:auto;bottom:0;left:0;right:0;width:auto;max-height:45vh;border-radius:18px 18px 0 0}}
+#form h3,#form h4{margin:4px 0 8px}#form label{display:block;font-size:12px;color:#6b7280;margin:8px 0}#form input:not([type=checkbox]),#form select{display:block;width:100%;margin-top:3px;padding:9px;border:1px solid #d5d8de;border-radius:9px;font-size:15px}
+#form .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#111}.row{display:flex;gap:8px}.row button{flex:1}.hint{color:#6b7280}
+#toast{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:999px}

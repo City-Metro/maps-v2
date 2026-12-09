@@ -1,0 +1,11 @@
+name = "city-metro-maps-api"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+[vars]
+TRIP_API = "https://api.trip-planner.citymetro.xyz"
+ALLOWED_ORIGINS = "https://maps.citymetro.xyz,http://localhost:8788"
+[[d1_databases]]
+binding = "DB"
+database_name = "city-metro-maps"
+database_id = "REPLACE_WITH_D1_ID"
+# secret: wrangler secret put ADMIN_TOKEN
