@@ -7,5 +7,5 @@ ALLOWED_ORIGINS = "https://maps.citymetro.xyz,http://localhost:8788"
 [[d1_databases]]
 binding = "DB"
 database_name = "city-metro-maps"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "fab547e1-3edc-4f64-a579-7569e7fbd438"
 # secret: wrangler secret put ADMIN_TOKEN
