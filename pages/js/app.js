@@ -1,11 +1,13 @@
 import { load, D, plan, nearStation } from './data.js';
 import { Map2D } from './map.js';
-import { CATS } from './config.js';
+import { CATS, LINE_IMG } from './config.js';
 import { buildGraph, route, fmt, PX_PER_MILE } from './route.js';
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const map = new Map2D($('#wrap'), $('#cv'), D), S = { from: null, to: null, mode: 'drive', graphs: {}, lineGraphs: {}, plan: null, i: 0 };
 const MODES = [['drive', 'Drive', '<svg viewBox="0 0 24 24"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11v6h-2v-2H7v2H5zm2.5 1.5a1 1 0 100 2 1 1 0 000-2zm9 0a1 1 0 100 2 1 1 0 000-2z"/></svg>'], ['transit', 'Transit', '<svg viewBox="0 0 24 24"><path d="M6 4h12a2 2 0 012 2v9a3 3 0 01-3 3l1.5 2h-2.2l-1.3-2H9.99l-1.3 2H6.5L8 18a3 3 0 01-3-3V6a2 2 0 011-2zm0 2v4h12V6zm2.5 7.5a1 1 0 100 2 1 1 0 000-2zm7 0a1 1 0 100 2 1 1 0 000-2z"/></svg>'], ['walk', 'Walk', '<svg viewBox="0 0 24 24"><path d="M13.5 5.5a2 2 0 100-4 2 2 0 000 4zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3A7.3 7.3 0 0019 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6z"/></svg>'], ['bike', 'Bike', '<svg viewBox="0 0 24 24"><path d="M15.5 5.5a2 2 0 100-4 2 2 0 000 4zM5 12a4 4 0 100 8 4 4 0 000-8zm14 0a4 4 0 100 8 4 4 0 000-8zm-7.8-1.5L14 8l-3-1-3.5 3.5L9 12v-1.5zM5 14a2 2 0 110 4 2 2 0 010-4zm14 0a2 2 0 110 4 2 2 0 010-4zM13 9.5l2 2.5v4h-2v-3l-2-2z"/></svg>']];
 const tmin = m => m >= 60 ? `${Math.floor(m / 60)} hr ${m % 60} min` : `${m} min`, mi = p => (p / PX_PER_MILE).toFixed(1);
+map.insets = () => { const sh = $('#sheet'), mob = innerWidth <= 700; if (S.nav) return { l: 0, t: 120, r: 0, b: 110 }; if (sh.hidden) return { l: 0, t: 0, r: 0, b: 0 }; return mob ? { l: 0, t: 70, r: 0, b: sh.offsetHeight + 16 } : { l: 404, t: 0, r: 60, b: 0 }; };
+const badge = (ln, h = 28) => { const id = esc(ln?.id ?? ''); return `<span class="lb"><img src="${esc(LINE_IMG(ln?.id ?? ''))}" alt="${id}" style="height:${h}px" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'"><b style="display:none;background:${esc(ln?.color || '#0A84FF')};color:${esc(ln?.text_color || '#fff')}">${id}</b></span>`; };
 const card = h => { $('#sheet').innerHTML = h; $('#sheet').hidden = !h; document.body.classList.toggle('navmode', !!S.nav); };
 const pins = () => { map.layers.pins = [S.from && { p: S.from.p, c: '#34C759' }, S.to && { p: S.to.p, c: '#FF3B30' }].filter(Boolean); map.draw(); };
 const X = '<button class="xbtn" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5l12.6 12.6-1.4 1.4L5 6.4z M17.6 5L19 6.4 6.4 19 5 17.6z"/></svg></button>';
@@ -63,18 +65,18 @@ async function transitPlan() {
     steps.push({ ic: '⬇', text: `Get off at ${t.name}`, sub: '', pts: path.slice(-2) });
   }
   layers.push({ path: w2.path, dash: true, color: '#6B7280' }); steps.push({ ic: '🚶', text: `Walk to ${S.to.name}`, sub: `${w2.mins} min`, pts: w2.path }); steps.push({ ic: '⚑', text: `Arrive at ${S.to.name}`, sub: '', pts: w2.path.slice(-2) });
-  const chips = `<div class="chips">${r.legs.filter(l => l.type !== 'walk').map(l => { const ln = D.net.linesById[l.line_id] || {}; return `<span style="background:${esc(ln.color || '#0A84FF')};color:${esc(ln.text_color || '#fff')}">${esc(ln.id || '')}</span>`; }).join('')}</div>`;
+  const chips = `<div class="chips">${r.legs.filter(l => l.type !== 'walk').map(l => { const ln = D.net.linesById[l.line_id] || {}; return badge(ln, 30); }).join('')}</div>`;
   return { mins, miles: miles.toFixed(1), layers, steps, chips, note: r.transfers ? `${r.transfers} transfer${r.transfers > 1 ? 's' : ''}` : '' };
 }
 function nav(i) { // one instruction at a time
   S.nav = true; S.i = i; const P = S.plan, s = P.steps[i], last = i === P.steps.length - 1;
-  card(`<div class="banner"><div class="ic">${s.badge ? `<b style="background:${esc(s.badge.color || '#0A84FF')};color:${esc(s.badge.text_color || '#fff')}">${esc(s.badge.id || '')}</b>` : esc(s.ic)}</div><div class="tx"><div class="t1">${esc(s.text)}</div><div class="t2">${esc(s.sub)}</div></div></div>
+  card(`<div class="banner"><div class="ic">${s.badge ? badge(s.badge, 44) : esc(s.ic)}</div><div class="tx"><div class="t1">${esc(s.text)}</div><div class="t2">${esc(s.sub)}</div></div></div>
   <div class="foot"><button class="nb" id="prev" ${i ? '' : 'disabled'} aria-label="Previous">‹</button><div class="fc"><b>${tmin(P.mins)}</b><span>${P.miles} mi · step ${i + 1} of ${P.steps.length}</span></div><button class="nb" id="next" ${last ? 'disabled' : ''} aria-label="Next">›</button><button class="end" id="end" aria-label="End route"><svg viewBox="0 0 24 24"><path d="M6.4 5l12.6 12.6-1.4 1.4L5 6.4z M17.6 5L19 6.4 6.4 19 5 17.6z"/></svg></button></div>`);
   map.fit(s.pts.length > 1 ? s.pts : P.layers.flatMap(l => l.path), 170, 2);
   $('#prev').onclick = () => nav(i - 1); $('#next').onclick = () => nav(i + 1); $('#end').onclick = clear;
 }
 $('#q').oninput = e => { const q = e.target.value.toLowerCase().trim(), box = $('#hits'); if (!q) return box.innerHTML = ''; box.innerHTML = D.places.filter(p => p.name.toLowerCase().includes(q)).slice(0, 6).map(p => `<button data-id="${p.id}"><b style="background:${(CATS[p.category] || CATS.other)[0]}"></b><span>${esc(p.name)}<i>${esc(p.address || (CATS[p.category] || CATS.other)[1])}</i></span></button>`).join('') || '<p class="sub" style="padding:12px 16px">No results</p>';
-  box.querySelectorAll('button').forEach(b => b.onclick = () => { const p = D.places.find(x => x.id == b.dataset.id), t = { p: [p.x, p.y], name: p.name, pl: p }; box.innerHTML = ''; $('#q').value = ''; map.s = Math.max(map.s, .8); map.ox = map.w / 2 - p.x * map.s; map.oy = map.h / 2 - p.y * map.s - 80; if (S.picking) { S.picking = false; S.from = t; pins(); overview(); } else place(t); }); };
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { const p = D.places.find(x => x.id == b.dataset.id), t = { p: [p.x, p.y], name: p.name, pl: p }; box.innerHTML = ''; $('#q').value = ''; if (S.picking) { S.picking = false; S.from = t; pins(); overview(); } else { place(t); map.focus([p.x, p.y], .8); } }); };
 $('#zin').onclick = () => map.zoom(1.4, map.w / 2, map.h / 2); $('#zout').onclick = () => map.zoom(1 / 1.4, map.w / 2, map.h / 2);
 $('#layers').onclick = e => { map.layers.net = map.layers.net === false; e.currentTarget.classList.toggle('off', map.layers.net === false); map.draw(); };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
