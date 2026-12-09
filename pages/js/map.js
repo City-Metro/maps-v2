@@ -3,14 +3,14 @@ export class Map2D {
   constructor(wrap, canvas, d) {
     Object.assign(this, { wrap, canvas, d, ctx: canvas.getContext('2d'), s: 0.3, ox: 0, oy: 0, ptr: new Map(), layers: { route: null, net: null, sel: null }, pending: [] });
     canvas.style.touchAction = 'none';
-    canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); this.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); this.moved = false; };
+    canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); this.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); this.moved = false; this.dragging = !!(this.onDown && this.ptr.size === 1 && this.onDown(this.world(e))); };
     canvas.onpointermove = e => {
-      const p = this.ptr.get(e.pointerId); if (!p) return this.onHover && this.onHover(this.world(e));
+      const p = this.ptr.get(e.pointerId); if (!p) return this.onHover && this.onHover(this.world(e)); if (this.dragging) { this.moved = true; this.onDrag(this.world(e)); return; }
       if (this.ptr.size === 2) { const [a, b] = [...this.ptr.values()], o = Math.hypot(a.x - b.x, a.y - b.y); p.x = e.clientX; p.y = e.clientY; const n = Math.hypot(a.x - b.x, a.y - b.y); this.zoom(n / o, (a.x + b.x) / 2, (a.y + b.y) / 2); this.moved = true; return; }
       if (this.noPan && this.noPan()) { p.x = e.clientX; p.y = e.clientY; return; }
       this.ox += e.clientX - p.x; this.oy += e.clientY - p.y; if (Math.abs(e.clientX - p.sx) + Math.abs(e.clientY - p.sy) > 5) this.moved = true; p.x = e.clientX; p.y = e.clientY; this.draw();
     };
-    canvas.onpointerup = e => { this.ptr.delete(e.pointerId); if (!this.moved && this.onTap) this.onTap(this.world(e), e); };
+    canvas.onpointerup = e => { this.ptr.delete(e.pointerId); if (this.dragging) { this.dragging = false; this.onDragEnd && this.onDragEnd(); return; } if (!this.moved && this.onTap) this.onTap(this.world(e), e); };
     canvas.onwheel = e => { e.preventDefault(); this.zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY); };
     new ResizeObserver(() => this.resize()).observe(wrap); this.resize();
   }
@@ -23,7 +23,7 @@ export class Map2D {
   }
   paint() {
     const c = this.ctx, s = this.s, { roads, places, net } = this.d; c.setTransform(this.k, 0, 0, this.k, 0, 0);
-    c.fillStyle = '#EEF0EC'; c.fillRect(0, 0, this.w, this.h); c.save(); c.translate(this.ox, this.oy); c.scale(s, s); c.lineCap = c.lineJoin = 'round';
+    c.fillStyle = '#F2EFE9'; c.fillRect(0, 0, this.w, this.h); c.save(); c.translate(this.ox, this.oy); c.scale(s, s); c.lineCap = c.lineJoin = 'round';
     const z = Math.pow(s, 0.55), order = ['path', 'service', 'street2', 'street4', 'arterial', 'highway', 'freeway'];
     const path = pts => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); };
     const vis = roads.filter(r => r.pts && r.pts.length > 1 && (s > 0.12 || !['path', 'service'].includes(r.class)));
@@ -36,11 +36,12 @@ export class Map2D {
         if (r.lanes >= 3 && s > 0.6) { c.strokeStyle = '#C8CCD3'; c.lineWidth = 0.8 / s; c.setLineDash([6 / s, 6 / s]); path(r.pts); c.stroke(); c.setLineDash([]); }
       }
     }
+    if (this.sel && this.sel.pts) { c.strokeStyle = 'rgba(10,132,255,.45)'; c.lineWidth = 18 / s; path(this.sel.pts); c.stroke(); }
     if (net && this.layers.net !== false) { // transit overlay (live data from the trip planner)
       for (const seg of net.segments || []) { const l = net.linesById[seg.line_id]; if (!l || !seg.pts || seg.pts.length < 2) continue; c.globalAlpha = .85; c.strokeStyle = l.color || '#2563EB'; c.lineWidth = 3.5 / Math.pow(s, .6) / 1.2 + 1 / s; path(seg.pts); c.stroke(); } c.globalAlpha = 1;
       if (s > 0.25) for (const st of net.stations) { c.beginPath(); c.arc(st.x, st.y, (st.type === 'stop' ? 3 : 5) / Math.pow(s, .8), 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 1.6 / s; c.strokeStyle = '#111'; c.stroke(); }
     }
-    const R = this.layers.route; if (R) { for (const [w, col] of [[8, '#fff'], [5, R.color || '#2563EB']]) { c.strokeStyle = col; c.lineWidth = w / s; if (R.dash) c.setLineDash([2 / s, 8 / s]); path(R.path); c.stroke(); c.setLineDash([]); } }
+    const RL = [].concat(this.layers.route || []); for (const R of RL) { c.strokeStyle = '#fff'; c.lineWidth = (R.dash ? 7 : 9) / s; path(R.path); c.stroke(); } for (const R of RL) { c.strokeStyle = R.color || '#0A84FF'; c.lineWidth = (R.dash ? 4 : 6) / s; if (R.dash) c.setLineDash([0.1 / s, 8 / s]); path(R.path); c.stroke(); c.setLineDash([]); }
     c.restore();
     c.font = '600 11px Helvetica,Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     const sp = p => [p[0] * s + this.ox, p[1] * s + this.oy];
